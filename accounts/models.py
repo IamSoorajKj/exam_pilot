@@ -12,7 +12,6 @@ class User(AbstractUser):
         ('trainer','trainer'),
         ('student','student')
     )
-
     role=models.CharField(max_length=200,choices=ROLE_CHOICES,default='student')
 
 

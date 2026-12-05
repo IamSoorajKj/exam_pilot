@@ -42,11 +42,16 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'assesment_management',
     'question_management',
+    'submissions_management',
+    'answer_management',
+    "corsheaders",
+    
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -132,3 +137,18 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL='accounts.User'
+
+REST_FRAMEWORK = {
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 100,
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle'
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '3/min',
+        'user': '5/min'
+    }
+}
+
+CORS_ALLOW_ALL_ORIGINS=True
