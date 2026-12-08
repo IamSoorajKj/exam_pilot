@@ -42,7 +42,7 @@ class AnswerListCreateView(CreateAPIView):
             student=self.request.user
         )
 
-        if submission_obj.status != 'in_progress':
+        if submission_obj.status != 'started':
             raise ValidationError("Submission is not open.")
 
         question_obj = get_object_or_404(

@@ -14,7 +14,6 @@ from accounts.models import TrainerProfile,StudentProfile
 class TrainerSignUpView(CreateAPIView):
   serializer_class=TrainerSerializer
 
-
 class TrainerRetrieveUpdateView(APIView):
 
   authentication_classes=[authentication.TokenAuthentication]
