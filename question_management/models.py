@@ -29,6 +29,14 @@ class Question(models.Model):
 
       sample_output=models.TextField(null=True)
 
+      expected_answer = models.TextField(null=True, blank=True)
+
+      max_marks = models.DecimalField(
+      max_digits=5,
+      decimal_places=2,
+      default=10.00
+      )
+
       def save(self, *args, **kwargs):
       
             question_instance =   Question.objects.filter(assesment=self.assesment).last()

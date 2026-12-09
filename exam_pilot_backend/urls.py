@@ -52,13 +52,11 @@ urlpatterns = [
     #assesment
 
     path('trainer/assesments/',AssesmentListCreateView.as_view()),
-
     path('trainer/assesment/<int:pk>/',AssesmentRetrieveUpdateDeleteView.as_view()),
 
     #question
 
     path('trainer/assesment/<int:pk>/question/',QuestionCreateView.as_view()),
-    
     path('question/<int:pk>/',QuestionRetrieveUpdateDeleteView.as_view()),
 
     #submission
@@ -67,7 +65,6 @@ urlpatterns = [
     path('submission/<int:submission_id>/question/<int:question_id>/answer/',AnswerListCreateView.as_view()),
 
     path('answer/<int:pk>/evaluate/',AnswerEvaluationView.as_view()),
-
     path('submission/<int:pk>/submit/',SubmitSubmissionView.as_view())
 
 ]

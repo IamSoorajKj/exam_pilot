@@ -14,6 +14,9 @@ from submissions_management.models import Submission
 
 from assesment_management.models import Assesment
 
+from answer_management.models import Answer
+from answer_management.ai_evaluation import evaluate_answer
+
 # Create your views here.
 
 class SubmissionListCreateView(ListCreateAPIView):
@@ -67,10 +70,21 @@ class SubmitSubmissionView(UpdateAPIView):
 
     def perform_update(self, serializer):
 
-        serializer.save(
+        submission = serializer.save(
             status='completed',
             submitted_at=timezone.now()
         )
+
+        answers = Answer.objects.filter(submission=submission)
+
+        for answer in answers:
+
+            result = evaluate_answer(answer)
+
+            answer.mark = result['mark']
+            answer.remark = result['remark']
+
+            answer.save()
 
 
 
