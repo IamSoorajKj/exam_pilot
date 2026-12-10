@@ -1,7 +1,10 @@
 from django.db import models
 
+from django.conf import settings
 
 from django.contrib.auth.models import AbstractUser
+
+from django.core.mail import send_mail
 
 # Create your models here.
 
@@ -63,6 +66,17 @@ def create_student_profile(sender,instance,created,**kwargs):
 
         StudentProfile.objects.create(user=instance)
 
+def send_email(sender,instance,created,**kwargs):
+    if created and instance.role=='student':
+        send_mail(
+            "EXAM TUTOR ACCOUNT CREATION INVITATION",
+            f"Hey {instance.username}, You have successfully created an account in Exam Tutor.",
+            from_email=settings.EMAIL_HOST_USER,
+            recipient_list=[instance.email],
+            fail_silently=False
+        )
+
 
 post_save.connect(create_trainer_profile,sender=User)
 post_save.connect(create_student_profile,sender=User)
+post_save.connect(send_email,sender=User)
