@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'submissions_management',
     'answer_management',
     "corsheaders",
+    'result_management',
     
 ]
 

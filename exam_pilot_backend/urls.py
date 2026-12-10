@@ -33,6 +33,8 @@ from answer_management.views import AnswerEvaluationView
 
 from submissions_management.views import SubmitSubmissionView
 
+from result_management.views import StudentResultView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
@@ -65,6 +67,9 @@ urlpatterns = [
     path('submission/<int:submission_id>/question/<int:question_id>/answer/',AnswerListCreateView.as_view()),
 
     path('answer/<int:pk>/evaluate/',AnswerEvaluationView.as_view()),
-    path('submission/<int:pk>/submit/',SubmitSubmissionView.as_view())
+    path('submission/<int:pk>/submit/',SubmitSubmissionView.as_view()),
+
+    #result
+    path('student/<int:submission_id>/',StudentResultView.as_view()),
 
 ]
