@@ -1,9 +1,14 @@
 
 import json
-import urllib.request
-import urllib.error
 
+from google import genai
 from django.conf import settings
+
+
+# Initialize Gemini client
+client = genai.Client(
+    api_key=settings.GEMINI_API_KEY
+)
 
 
 def evaluate_answer(answer_obj):
@@ -37,47 +42,19 @@ def evaluate_answer(answer_obj):
     }}
     """
 
-    # Gemini API URL
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/"
-        "models/gemini-3.5-flash-lite:generateContent"
-    )
-
-    # Request data
-    data = {
-        "contents": [
-            {
-                "parts": [
-                    {"text": prompt}
-                ]
-            }
-        ],
-        "generationConfig": {
-            "responseMimeType": "application/json",
-            "temperature": 0.2
-        }
-    }
-
-    # Create API request
-    request = urllib.request.Request(
-        url,
-        data=json.dumps(data).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": settings.GEMINI_API_KEY
-        },
-        method="POST"
-    )
-
     try:
-        # Send request to Gemini
-        with urllib.request.urlopen(request, timeout=30) as response:
-            result = json.loads(response.read().decode("utf-8"))
+        # Send request to Gemini using GenAI SDK
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=prompt,
+            config={
+                "response_mime_type": "application/json",
+                "temperature": 0.2
+            }
+        )
 
         # Get AI response
-        ai_text = result["candidates"][0]["content"]["parts"][0]["text"]
-
-        ai_result = json.loads(ai_text)
+        ai_result = json.loads(response.text)
 
         # Extract marks and remark
         mark = float(ai_result["mark"])
@@ -92,15 +69,10 @@ def evaluate_answer(answer_obj):
             "remark": remark
         }
 
-    except urllib.error.HTTPError as e:
-        error_message = e.read().decode("utf-8")
-        print("Gemini API Error:", error_message)
-        raise
-
-    except (KeyError, IndexError, TypeError, ValueError) as e:
+    except (KeyError, TypeError, ValueError) as e:
         print("AI Evaluation Error:", str(e))
         raise
 
-    except urllib.error.URLError as e:
-        print("Connection Error:", str(e))
+    except Exception as e:
+        print("Gemini API Error:", str(e))
         raise
