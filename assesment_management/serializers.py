@@ -11,6 +11,8 @@ class AssesmentSerializer(serializers.ModelSerializer):
   
   questions=serializers.SerializerMethodField(read_only=True)
 
+  completed_students = serializers.IntegerField(read_only=True)
+
   class Meta:
 
     model=Assesment

@@ -1,5 +1,7 @@
 from django.shortcuts import render
 
+from django.db.models import Count, Q
+
 from rest_framework.generics import ListCreateAPIView,RetrieveUpdateDestroyAPIView
 from rest_framework import authentication,permissions
 
@@ -24,7 +26,16 @@ class AssesmentListCreateView(ListCreateAPIView):
 
   def get_queryset(self):
 
-    return Assesment.objects.filter(trainer=self.request.user)
+
+    return Assesment.objects.filter(
+        trainer=self.request.user
+    ).annotate(
+        completed_students=Count(
+            'submissions__student',
+            filter=Q(submissions__status='completed'),
+            distinct=True
+        )
+    )
   
   def perform_create(self,serializer):
 
@@ -48,7 +59,13 @@ class AssesmentRetrieveUpdateDeleteView(RetrieveUpdateDestroyAPIView):
 
   permission_classes=[IsOwner]
 
-  queryset=Assesment.objects.all()
+  queryset = Assesment.objects.annotate(
+        completed_students=Count(
+            'submissions__student',
+            filter=Q(submissions__status='completed'),
+            distinct=True
+        )
+    )
   
   def perform_update(self,serializer):
 
@@ -70,4 +87,3 @@ class AssesmentRetrieveUpdateDeleteView(RetrieveUpdateDestroyAPIView):
 
 
 
-  
